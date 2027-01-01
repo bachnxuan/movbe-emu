@@ -7,3 +7,11 @@
 *.symvers
 .*.cmd
 .tmp_versions/
+
+# Arch packaging
+
+*.pkg.tar.zst
+
+packaging/movbe-emu-dkms-git
+packaging/src
+packaging/pkg

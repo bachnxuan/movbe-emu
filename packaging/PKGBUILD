@@ -1,0 +1,35 @@
+pkgname=movbe-emu-dkms-git
+pkgver=r5.gb6aa5ba
+pkgrel=1
+pkgdesc="Linux kernel module emulating MOVBE for older CPUs (Ivy Bridge, etc.) (git version)"
+arch=('x86_64')
+url="https://github.com/bachnxuan/movbe-emu"
+license=('GPL-2.0-only')
+depends=('dkms')
+makedepends=('git' 'clang' 'lld')
+provides=('movbe-emu-dkms')
+conflicts=('movbe-emu-dkms')
+source=("$pkgname::git+https://github.com/bachnxuan/movbe-emu.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/$pkgname"
+    local ver
+    ver=$(git describe --long --tags 2>/dev/null | sed 's/^v//;s/\([^-]*-\)g/r\1/;s/-/./g')
+    if [[ -z "$ver" ]]; then
+        ver="r$(git rev-list --count HEAD).g$(git rev-parse --short HEAD)"
+    fi
+    printf '%s\n' "$ver"
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+
+    local moddir="$pkgdir/usr/src/movbe-emu-${pkgver%%.r*}-git"
+    install -dm755 "$moddir"
+    cp -a . "$moddir/"
+    rm -rf "$moddir/.git"
+
+    install -Dm644 /dev/null "$pkgdir/usr/lib/modules-load.d/movbe-emu.conf"
+    printf '%s\n' "movbe_emu" > "$pkgdir/usr/lib/modules-load.d/movbe-emu.conf"
+}
